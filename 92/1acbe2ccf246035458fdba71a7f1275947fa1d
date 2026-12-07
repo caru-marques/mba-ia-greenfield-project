@@ -1,0 +1,156 @@
+nestjs-project/src/videos/dto/create-video.dto.ts
+  s_4db9a9fb84d8b1::t_7554dd76a258a5 1-3,5-9,11-15
+  s_4db9a9fb84d8b1::t_107967447593ef 4,10
+nestjs-project/compose.yaml
+  s_4db9a9fb84d8b1::t_d912d0f7792334 3,10-24,30-63,85,88-96,106-118,120-121
+  s_4db9a9fb84d8b1::t_17816b123c38af 86,97-105
+  s_4db9a9fb84d8b1::t_8d4cda40d31508 87
+nestjs-project/src/database/migrations/1796673624281-CreateVideos.ts
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 1,4-24
+  s_4db9a9fb84d8b1::t_93a109b12f78ce 2-3,25
+nestjs-project/src/storage/storage.service.spec.ts
+  s_4db9a9fb84d8b1::t_b08a0901e70f9f 1,3-10,12-109,113-131,134-136,138-168
+  s_4db9a9fb84d8b1::t_52cabf1f419224 2,11
+  s_4db9a9fb84d8b1::t_9dff96b1c92850 132-133,137
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 110-112
+nestjs-project/src/videos/worker/video-processing.consumer.spec.ts
+  s_4db9a9fb84d8b1::t_3aa4ea45cd94ec 1-58,60-81,83-100
+  s_4db9a9fb84d8b1::t_1d7783ec9ad7ed 59,82
+docs/phases/phase-03-videos/progress.md
+  s_4db9a9fb84d8b1::t_cb48c69827c2cb 1-49
+CLAUDE.md
+  s_4db9a9fb84d8b1::t_bd0faae7eb1674 26
+  s_4db9a9fb84d8b1::t_8a5ddb6af471bc 40-54
+nestjs-project/src/videos/videos.module.ts
+  s_4db9a9fb84d8b1::t_38ad7009d75dfb 1-21
+nestjs-project/src/queue/queue.exception.ts
+  s_4db9a9fb84d8b1::t_bb0f67d3af09de 1-8,10-13
+  s_4db9a9fb84d8b1::t_0ac399c6944b08 9
+nestjs-project/src/worker.ts
+  s_4db9a9fb84d8b1::t_0cdcd220b8d6c0 1-10
+nestjs-project/CLAUDE.md
+  s_4db9a9fb84d8b1::t_5f04bd7958f93b 36,38-40
+  s_4db9a9fb84d8b1::t_956050d30087ed 156-170
+nestjs-project/src/videos/worker/video-worker.module.ts
+  s_4db9a9fb84d8b1::t_c5f0ebe5ecbcd3 1-8,10-11,13-45,47-51
+  s_4db9a9fb84d8b1::t_762cb8d3b0785e 9,12
+  s_4db9a9fb84d8b1::t_70965128b71723 46
+nestjs-project/src/videos/videos.service.spec.ts
+  s_4db9a9fb84d8b1::t_45b048c7922b5e 32
+  s_4db9a9fb84d8b1::t_bb498701afae4c 1-31,33-52,56-88,92-102,106-115,119-139,143-214
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 53-55,89-91,103-105,116-118,140-142
+nestjs-project/src/videos/entities/video.entity.integration-spec.ts
+  s_4db9a9fb84d8b1::t_309f7bf5539df3 1-103
+PLAN.md
+  s_4db9a9fb84d8b1::t_9792f9ec2d6ddd 90-122
+  s_4db9a9fb84d8b1::t_e9e3754b2aedfc 128-154
+nestjs-project/src/videos/worker/video-processing.consumer.integration-spec.ts
+  s_4db9a9fb84d8b1::t_8aa1f5c747efb0 114
+  s_4db9a9fb84d8b1::t_98f8f5cbf5a868 1-113,115-147
+nestjs-project/src/config/env.validation.ts
+  s_4db9a9fb84d8b1::t_2aa74b6e7e58f6 24-37
+nestjs-project/src/storage/storage.service.ts
+  s_4db9a9fb84d8b1::t_5bf833f14dfd9a 91
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 76-78,87-90
+  s_4db9a9fb84d8b1::t_5eba43dc04cf00 1-3,5-7,9-75,79-86,92-118
+  s_4db9a9fb84d8b1::t_45b049df7edceb 4,8
+nestjs-project/src/videos/worker/video-processing.consumer.ts
+  s_4db9a9fb84d8b1::t_404b9580fa4b2e 1-2
+  s_4db9a9fb84d8b1::t_be37b5ab08df08 17-18,25-32
+  s_4db9a9fb84d8b1::t_3526b56b62a8d8 3-16,19-24,33-73
+nestjs-project/src/config/queue.config.ts
+  s_4db9a9fb84d8b1::t_a5856af0802cca 1-10
+nestjs-project/src/queue/queue.constants.ts
+  s_4db9a9fb84d8b1::t_a3e4b0860b9447 1-2
+nestjs-project/src/storage/storage.exception.ts
+  s_4db9a9fb84d8b1::t_c0cdb41c651476 9
+  s_4db9a9fb84d8b1::t_956595ee4c740b 1-8,10-13
+nestjs-project/src/config/env.validation.integration-spec.ts
+  s_4db9a9fb84d8b1::t_612b5521b437c9 37-38
+  s_4db9a9fb84d8b1::t_7ca59cde654be6 39-41
+  s_4db9a9fb84d8b1::t_e64a1e0e436f65 9-10
+nestjs-project/src/videos/exceptions/video.exceptions.ts
+  s_4db9a9fb84d8b1::t_64fcadcc2b0103 1-19
+nestjs-project/src/test/create-test-data-source.ts
+  s_4db9a9fb84d8b1::t_3a2928dd318ffd 30
+  s_4db9a9fb84d8b1::t_8999f590db594b 1-2,10
+nestjs-project/src/database/migrations.integration-spec.ts
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 51-53
+  s_4db9a9fb84d8b1::t_55b3e7520f6d41 4,6,9,17,25,31,45-47,57-59,64,67,82,86,93
+nestjs-project/test/videos.e2e-spec.ts
+  s_4db9a9fb84d8b1::t_c2961cede0d906 1-6,8-10,12-14,32-73,75-76,79,81-98,100-101,108-114,116-117,121-134,136-141,143-164,166-176,178-196,198-211,213-223,225-259,261-269,271-273
+  s_4db9a9fb84d8b1::t_8307b1e922a4d7 7
+  s_4db9a9fb84d8b1::t_056a88864f2b02 11,15-31,74,77-78,80,99,115,118-120,135,142,165,177,197,212,224,260,270
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 102-107
+nestjs-project/src/videos/worker/ffmpeg.util.ts
+  s_4db9a9fb84d8b1::t_1262daaa817f61 3
+  s_4db9a9fb84d8b1::t_bc9f3c3ec26b86 14
+  s_4db9a9fb84d8b1::t_8f6f6f8f49571f 1-2,4-13,15-47
+nestjs-project/src/test/create-test-video.ts
+  s_4db9a9fb84d8b1::t_cd5f217433a708 1-10,12-20,22-27
+  s_4db9a9fb84d8b1::t_ff0974731db7f9 11,21
+nestjs-project/src/videos/entities/video.entity.ts
+  s_4db9a9fb84d8b1::t_f0b3e8529a1e94 1-26,28-65
+  s_4db9a9fb84d8b1::t_d0d933cca4af7b 27
+nestjs-project/src/storage/storage.module.ts
+  s_4db9a9fb84d8b1::t_aa6d0831e7d10b 1-8
+nestjs-project/src/storage/storage.service.integration-spec.ts
+  s_4db9a9fb84d8b1::t_d5afc1c5525141 1-36,40-60
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 37-39
+nestjs-project/package.json
+  s_4db9a9fb84d8b1::t_52e905d66cdf39 31
+  s_4db9a9fb84d8b1::t_90331b6a66a9b9 21
+  s_4db9a9fb84d8b1::t_8d08b7f9925425 33,43,46,48,50
+nestjs-project/src/queue/queue.module.ts
+  s_4db9a9fb84d8b1::t_ce0fdbb3a5a2b7 1-22
+nestjs-project/src/videos/videos.controller.ts
+  s_4db9a9fb84d8b1::t_4de0e3d0a57184 1-128,131-176
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 129-130
+nestjs-project/src/config/storage.config.ts
+  s_4db9a9fb84d8b1::t_d4a01043d167ca 1-18
+nestjs-project/src/queue/video-queue.service.spec.ts
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 46-48
+  s_4db9a9fb84d8b1::t_52e7317a8f5856 1-45,49-50
+nestjs-project/src/videos/videos.service.ts
+  s_4db9a9fb84d8b1::t_296391dc74700f 1-130
+nestjs-project/src/queue/video-queue.service.ts
+  s_4db9a9fb84d8b1::t_14ed161061b481 1-37
+nestjs-project/src/queue/queue.module.spec.ts
+  s_4db9a9fb84d8b1::t_657c144ed7084b 1-18
+nestjs-project/src/queue/video-queue.service.integration-spec.ts
+  s_4db9a9fb84d8b1::t_3eb301c05f7368 1,3,8,11-12,22-33,36,41,47-50
+  s_4db9a9fb84d8b1::t_337b1bc1156364 34-35
+  s_4db9a9fb84d8b1::t_0da96a91a4e0e4 2,4-7,9-10,13-21,37-40,42-46,51-62,67-70
+  s_4db9a9fb84d8b1::t_ef99e5a45892d9 63-66
+nestjs-project/src/videos/worker/ffmpeg.util.spec.ts
+  s_4db9a9fb84d8b1::t_7d04b64aa6f903 1-5,10-12,15-21,32-50,56-65,71-92
+  s_4db9a9fb84d8b1::t_79dfcf9bcdd072 22,51,66
+  s_4db9a9fb84d8b1::t_ac2adb13e0a820 13-14,23-31,52-55,67-70
+  s_4db9a9fb84d8b1::t_c929b2ba523fe8 6-9
+nestjs-project/src/app.module.ts
+  s_4db9a9fb84d8b1::t_32a032bf370530 48
+  s_4db9a9fb84d8b1::t_cd68b78ed72705 7
+  s_4db9a9fb84d8b1::t_7a4e2d9b719cc0 13-14
+  s_4db9a9fb84d8b1::t_0d6fd964d34b1e 21-29
+nestjs-project/src/videos/videos.service.integration-spec.ts
+  s_4db9a9fb84d8b1::t_c9af708822997e 10,30,33-34,39,44-47,64,117
+  s_4db9a9fb84d8b1::t_215b5208f4a70a 1-9,11-29,31-32,35-38,40-43,48-63,65-116,118-132
+nestjs-project/package-lock.json
+  s_4db9a9fb84d8b1::t_265b0ddcbe4a5f 12,14,24,27,29,31,983-997,1189-1317,1768-1773,2475-2552,2737-2764,3346-3357,4716-4727,4919-4930,4995-5000,5199-5207,5263-5268,5351-5359,5372-5413,5535-5540,5788-5796,6035-6046,6288-6296,6378-6386,6406-6415,7061-7066,7237-7275,7304-7319,7364-7372,8126-8153,8282-8303,8536-8547,9957-9965,10199-10252,10823-10853,11019-11033,11326-11330,11436-11450,12517-12525,12737-12754,12840-12860,13070-13072,13335-13343,13399-13404,13414-13428,13437-13445,13556-13570,13954-13962,15207-15243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "921acbe2ccf246035458fdba71a7f1275947fa1d",
+  "prompts": {},
+  "sessions": {
+    "s_4db9a9fb84d8b1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7843e34a-ba10-47a7-a449-b785025c71ee",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
