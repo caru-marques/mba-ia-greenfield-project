@@ -37,6 +37,13 @@ describe('Database migrations (integration)', () => {
       ),
       dataSource.query(`DROP TABLE IF EXISTS "migrations" CASCADE`),
     ]);
+
+    // `DROP TABLE ... CASCADE` does not remove the standalone enum type created
+    // by CreateAuthTokens, so a subsequent runMigrations() fails with
+    // "type already exists" when the DB is already migrated.
+    await dataSource.query(
+      `DROP TYPE IF EXISTS "public"."verification_tokens_type_enum" CASCADE`,
+    );
   });
 
   afterAll(async () => {
