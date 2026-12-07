@@ -1,0 +1,62 @@
+PLAN.md
+  s_8947b30dd65fe4::t_25dba85b60ca12 52
+  s_f63b6ce8de39ac::t_37afcb11d13334 91
+  s_8947b30dd65fe4::t_98429d3ee1eda7 47
+  s_8947b30dd65fe4::t_7a81f8f7b0b3d6 49
+  s_8947b30dd65fe4::t_e5d5fb1d19f290 44
+  s_8947b30dd65fe4::t_775eef6bb4b5e8 45
+  s_f63b6ce8de39ac::t_fc03c2564328cb 46
+  s_8947b30dd65fe4::t_a6e50112da23b1 51
+  s_8947b30dd65fe4::t_cbbec61eee1d43 50
+  s_8947b30dd65fe4::t_60a5a866c3221e 54
+  s_8947b30dd65fe4::t_b733eef3d182a6 48
+  s_f63b6ce8de39ac::t_1446989d119ccd 62-63,65-70
+  s_f63b6ce8de39ac::t_8e85cab3c29bbb 64
+  s_8947b30dd65fe4::t_8c21163d22befa 53
+docs/phases/phase-03-videos/context.md
+  s_f63b6ce8de39ac::t_545966304ef0c9 1-5,7-48,50-90,92,94-203
+  s_f63b6ce8de39ac::t_0d8e86101c26de 6
+  s_f63b6ce8de39ac::t_95a32367288afc 49
+  s_f63b6ce8de39ac::t_680f9419258f84 91,93
+docs/decisions/technical-decisions-phase-03-videos.md
+  s_f63b6ce8de39ac::t_217139f7a13b85 91,95-98,100-103,110,112-114
+  s_f63b6ce8de39ac::t_f7264f1ca46329 295
+docs/phases/phase-03-videos/phase-03-videos.md
+  s_f63b6ce8de39ac::t_8c73face97c5a3 174-175
+  s_f63b6ce8de39ac::t_07978e2ff84f24 6
+  s_f63b6ce8de39ac::t_f23b992d762f14 1-5,7-25,27-134,137-164,169-173,176-451
+  s_f63b6ce8de39ac::t_a95c08225a2d89 135-136
+  s_f63b6ce8de39ac::t_97b5decf206516 165-168
+  s_f63b6ce8de39ac::t_5895ed47af66ac 26
+docs/phases/phase-03-videos/library-refs.md
+  s_f63b6ce8de39ac::t_a5db359d551963 1-27,29-157,159,161,164-165,168-169,177-183
+  s_f63b6ce8de39ac::t_fc4dd15ef1e1bb 158,160,162-163,166-167,170-176,184-200
+  s_f63b6ce8de39ac::t_ebb2fdce1cdd1d 28
+docs/phases/phase-03-videos/validation.md
+  s_f63b6ce8de39ac::t_4df643c1e65616 8
+  s_f63b6ce8de39ac::t_62c71ce6279578 1-7,9-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d7792c06b4ff8b206b423d6c50010a47bd49eeb0",
+  "prompts": {},
+  "sessions": {
+    "s_8947b30dd65fe4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "65445e03-d08d-4c3c-985f-5c74cda4a46e",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    },
+    "s_f63b6ce8de39ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "261397ad-3cd9-4a64-ad30-6000ae24d41a",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
