@@ -1,0 +1,31 @@
+PLAN.md
+  s_035eff709ca269::t_28389cd73ac4f3 18
+  s_61b6057ee4b63a::t_facf0b1e2671ce 1-17,19-23,37-153
+  s_035eff709ca269::t_7d2a11f3ed1ca8 24-36
+especific.md
+  s_61b6057ee4b63a::t_ac5cff9585cd70 1-200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a7760d46952411753d047d9ced7dc37abb17b112",
+  "prompts": {},
+  "sessions": {
+    "s_035eff709ca269": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a899aba-ac58-4d4b-bfa5-4d3cbb07cfcc",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    },
+    "s_61b6057ee4b63a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0905cacb-6b94-43c5-ace3-2130418c9127",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
