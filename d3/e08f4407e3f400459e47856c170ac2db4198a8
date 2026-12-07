@@ -1,0 +1,19 @@
+.mcp.json
+  s_035eff709ca269::t_7e4058310b3049 3-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d3e08f4407e3f400459e47856c170ac2db4198a8",
+  "prompts": {},
+  "sessions": {
+    "s_035eff709ca269": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a899aba-ac58-4d4b-bfa5-4d3cbb07cfcc",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
