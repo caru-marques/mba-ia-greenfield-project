@@ -41,15 +41,17 @@ Estas observações precisam ser registradas e resolvidas no decorrer do plano:
 
 Executar a skill `research` e produzir [docs/decisions/technical-decisions-phase-03-videos.md](docs/decisions/technical-decisions-phase-03-videos.md), no mesmo formato dos TDs existentes (frontmatter + `TD-xx` com Scope/Capability/Context/Options/Pros/Cons/Recommendation/Decision). Decisões obrigatórias a fechar e justificar:
 
-- [ ] **TD — Tecnologia de fila** (a decisão de stack genuinamente aberta, hoje "TBD" no diagrama). Pesquisar opções e registrar trade-offs: BullMQ (+ Redis), RabbitMQ, Kafka, NATS, SQS, pg-boss. Justificar a escolha (o caminho mais idiomático para NestJS costuma ser BullMQ + Redis; registrar por quê).
-- [ ] **TD — Estratégia de upload de 10GB sem travar a API**: upload direto ao storage via **URL pré-assinada** (presigned) e/ou multipart, em vez de passar o arquivo pela API. Registrar trade-offs (streaming via API vs presigned direct-to-storage vs multipart chunked).
-- [ ] **TD — Como o worker roda**: processo/container separado, e como extrai metadados e gera thumbnail com **FFmpeg/ffprobe** (fluent-ffmpeg vs exec direto; como instalar FFmpeg no container).
-- [ ] **TD — URL única por vídeo**: estratégia de slug/identificador curto (nanoid / short-uuid / hash), colisões e índice único no banco.
-- [ ] **TD — Streaming**: requisições com `Range` / resposta `206 Partial Content`, streaming direto do storage (proxied vs redirect vs presigned GET).
-- [ ] **TD — Ciclo de status do vídeo**: `draft → processing → ready/error` (e o que acontece em falha: retry, dead-letter, marcação de erro, cleanup).
-- [ ] **TD — Uso do object storage** (S3/MinIO — a stack é dada): organização de buckets (ex.: `videos`, `thumbnails`), convenção de chaves/prefixos e presigned upload/download.
-- [ ] Registrar decisões auxiliares que surgirem: formato/colunas de metadados, tamanho máximo de thumbnail, políticas de expiração de presigned URL, etc.
-- [ ] Garantir que **todas** as decisões tenham origem rastreável (plano do projeto ou código) — nada inventado.
+- [x] **TD — Tecnologia de fila** (a decisão de stack genuinamente aberta, hoje "TBD" no diagrama). Pesquisar opções e registrar trade-offs: BullMQ (+ Redis), RabbitMQ, Kafka, NATS, SQS, pg-boss. Justificar a escolha (o caminho mais idiomático para NestJS costuma ser BullMQ + Redis; registrar por quê). → **Decidido: BullMQ + Redis** (TD-01).
+- [x] **TD — Estratégia de upload de 10GB sem travar a API**: upload direto ao storage via **URL pré-assinada** (presigned) e/ou multipart, em vez de passar o arquivo pela API. Registrar trade-offs (streaming via API vs presigned direct-to-storage vs multipart chunked). → **Decidido: presigned URL direct-to-storage** (TD-02).
+- [x] **TD — Como o worker roda**: processo/container separado, e como extrai metadados e gera thumbnail com **FFmpeg/ffprobe** (fluent-ffmpeg vs exec direto; como instalar FFmpeg no container). → **Decidido: container separado NestJS standalone + ffmpeg-static/ffprobe-static + `child_process` direto** (TD-03). _Revisada na Etapa 2: o wrapper `fluent-ffmpeg` (arquivado/não mantido) foi descartado em favor de `child_process` direto._
+- [x] **TD — URL única por vídeo**: estratégia de slug/identificador curto (nanoid / short-uuid / hash), colisões e índice único no banco. → **Decidido: `crypto.randomBytes` → base64url + índice UNIQUE** (TD-05).
+- [x] **TD — Streaming**: requisições com `Range` / resposta `206 Partial Content`, streaming direto do storage (proxied vs redirect vs presigned GET). → **Decidido: presigned GET redirect (direto do storage)** (TD-06).
+- [x] **TD — Ciclo de status do vídeo**: `draft → processing → ready/error` (e o que acontece em falha: retry, dead-letter, marcação de erro, cleanup). → **Decidido: `draft → processing → ready/error`, retry/dead-letter no BullMQ** (TD-07).
+- [x] **TD — Uso do object storage** (S3/MinIO — a stack é dada): organização de buckets (ex.: `videos`, `thumbnails`), convenção de chaves/prefixos e presigned upload/download. → **Decidido: bucket único + prefixos `videos/<slug>/` e `thumbnails/<slug>`** (TD-04).
+- [x] Registrar decisões auxiliares que surgirem: formato/colunas de metadados, tamanho máximo de thumbnail, políticas de expiração de presigned URL, etc. → **Decidido: metadados em colunas tipadas + `jsonb` (TD-08) e thumbnail 1280px + TTLs curtos (TD-09)**.
+- [x] Garantir que **todas** as decisões tenham origem rastreável (plano do projeto ou código) — nada inventado. → Cada TD cita o bullet literal da Fase 03 em `docs/project-plan.md` (campo `Capability:`) ou o diagrama de arquitetura.
+
+**Resultado:** 9 TDs fechadas (`status: decided`), cobrindo os 9 bullets de capability da Fase 03. Artefato entregue e commitado (`2342268`).
 
 ---
 
@@ -57,15 +59,15 @@ Executar a skill `research` e produzir [docs/decisions/technical-decisions-phase
 
 Usar `docs/phases/phase-02-auth/` como referência de formato. Executar a pipeline na ordem, **iterando validate ↔ resolve até fechar `clean`**:
 
-- [ ] **`plan-context`** → [docs/phases/phase-03-videos/context.md](docs/phases/phase-03-videos/context.md) — consolidar escopo da fase, decisões herdadas, convenções a manter e dependências.
-- [ ] **`plan-validate`** → [docs/phases/phase-03-videos/validation.md](docs/phases/phase-03-videos/validation.md) — precisa terminar com `status: clean` e `issue_count: 0`. Repetir até limpar.
-- [ ] **`plan-resolve`** → resolver pendências apontadas e gerar [docs/phases/phase-03-videos/library-refs.md](docs/phases/phase-03-videos/library-refs.md) — fixar as libs novas **confirmadas via context7** (client S3/MinIO, lib da fila, fluent-ffmpeg/ffmpeg-static, gerador de slug, etc.), com a versão instalada registrada.
-- [ ] **`plan-build`** → [docs/phases/phase-03-videos/phase-03-videos.md](docs/phases/phase-03-videos/phase-03-videos.md) com:
-  - [ ] Step Implementations **SI-03.1, SI-03.2, …** bem fatiadas.
-  - [ ] Technical Specifications: **Data Model**, **API Contracts**, **Authorization Matrix**, **Error Catalog** e **Events/Messages** (contrato das mensagens da fila).
-  - [ ] **Dependency Map** e **Deliverables**.
-- [ ] **`plan-test-specs`** (opcional) → specs de teste, se útil para a fase.
-- [ ] Revisar criticamente cada saída antes de seguir; plano frouxo = implementação frouxa.
+- [x] **`plan-context`** → [docs/phases/phase-03-videos/context.md](docs/phases/phase-03-videos/context.md) — consolidar escopo da fase, decisões herdadas, convenções a manter e dependências.
+- [x] **`plan-validate`** → [docs/phases/phase-03-videos/validation.md](docs/phases/phase-03-videos/validation.md) — fechou com `status: clean` e `issue_count: 0` (todas as 9 TDs `decided`, sem gaps).
+- [x] **`plan-resolve`** → [docs/phases/phase-03-videos/library-refs.md](docs/phases/phase-03-videos/library-refs.md) — libs novas fixadas com versão instalada registrada (bullmq, @nestjs/bullmq, ioredis, minio, ffmpeg-static, ffprobe-static). O gerador de slug é `crypto.randomBytes` (zero-dep, TD-05). **Nota:** o MCP context7 estava adicionado ao `.mcp.json` mas não carregado nesta sessão — a consulta context7 obrigatória ficou registrada como pendência explícita para a Etapa 3 (implementação), conforme CLAUDE.md.
+- [x] **`plan-build`** → [docs/phases/phase-03-videos/phase-03-videos.md](docs/phases/phase-03-videos/phase-03-videos.md) com:
+  - [x] Step Implementations **SI-03.1 … SI-03.9** bem fatiadas.
+  - [x] Technical Specifications: **Data Model**, **API Contracts**, **Authorization Matrix**, **Error Catalog** e **Events/Messages** (contrato da mensagem `video.process`).
+  - [x] **Dependency Map** e **Deliverables**.
+- [ ] **`plan-test-specs`** (opcional) → specs de teste, se útil para a fase. _— não necessário: os testes por SI (unit/integração/e2e) já estão especificados no plano._
+- [x] Revisar criticamente cada saída antes de seguir; plano frouxo = implementação frouxa.
 
 **Sugestão de fatiamento de SIs (ilustrativo — o fatiamento final é decisão do `plan-build`):**
 
@@ -86,7 +88,7 @@ Usar `docs/phases/phase-02-auth/` como referência de formato. Executar a pipeli
 Conduzir pela skill `implement`, seguindo as convenções de [nestjs-project/src/auth/](nestjs-project/src/auth/) e as rules do projeto (separação de camadas, repository pattern, fila/eventos, transações). A cada SI: implementar → rodar testes do SI → só avançar com a suíte do SI verde → atualizar [docs/phases/phase-03-videos/progress.md](docs/phases/phase-03-videos/progress.md).
 
 - [ ] **SI-03.1 — Infra e dependências**
-  - [ ] Instalar libs novas (client MinIO/S3, lib da fila, fluent-ffmpeg/ffmpeg-static, gerador de slug) — **dentro do container**.
+  - [ ] Instalar libs novas (client MinIO/S3, lib da fila, ffmpeg-static/ffprobe-static) — **dentro do container**.
   - [ ] Criar namespaces de config com `registerAs` + Joi (padrão do `auth`/`mail`).
   - [ ] Adicionar ao [compose.yaml](nestjs-project/compose.yaml): serviço de object storage (MinIO), serviço da fila (Redis, se BullMQ) e serviço worker (com FFmpeg).
   - [ ] Healthchecks e `depends_on` corretos, sempre com nome do serviço como host (`minio`, `redis`, `db`) — nunca `localhost`.

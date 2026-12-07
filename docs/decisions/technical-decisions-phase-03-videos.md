@@ -88,28 +88,30 @@ _Subprojects in scope:_
 
 **Capability:** Transversal — covers: "Processamento automático do vídeo após upload (extração de duração e metadados)", "Geração automática de thumbnail a partir de um frame do vídeo"
 
-**Context:** After upload confirmation, a background worker must (1) extract duration/metadata with `ffprobe` and (2) generate a thumbnail from a frame with `ffmpeg`, then persist results and advance the video status. The architecture already models a separate `Video Worker` container (FFmpeg). The open choices are: how the worker process is structured (reuse NestJS DI vs a standalone script vs in-API), how FFmpeg is installed in the container, and whether to invoke it via a wrapper (`fluent-ffmpeg`) or directly (`child_process`).
+**Context:** After upload confirmation, a background worker must (1) extract duration/metadata with `ffprobe` and (2) generate a thumbnail from a frame with `ffmpeg`, then persist results and advance the video status. The architecture already models a separate `Video Worker` container (FFmpeg). The open choices are: how the worker process is structured (reuse NestJS DI vs a standalone script vs in-API), how FFmpeg is installed in the container, and how it is invoked (a Node wrapper like `fluent-ffmpeg` vs direct `child_process`).
 
 **Options:**
 
-### Option A: Separate NestJS standalone app container + `ffmpeg-static`/`ffprobe-static` + `fluent-ffmpeg`
-- The worker is its own Compose service running a NestJS standalone context (a `main.ts`-like bootstrap that connects `BullModule`/processors) that reuses the project's modules (`ConfigModule`, `TypeOrmModule`, config namespaces). FFmpeg/ffprobe binaries are pinned via the `ffmpeg-static` and `ffprobe-static` npm packages; `fluent-ffmpeg` wraps the CLI calls.
-- **Pros:** Reuses the established NestJS patterns (DI, config `registerAs`, TypeORM, the `@nestjs/bullmq` processor) — consistency with the rest of the codebase and easy unit/integration testing of the processor logic. `ffmpeg-static` pins the binary version in `package.json` (no OS/apt drift). `fluent-ffmpeg` gives a promise-friendly, readable API for `ffprobe` metadata and thumbnail extraction.
-- **Cons:** Three packages (`fluent-ffmpeg`, `ffmpeg-static`, `ffprobe-static`). `ffmpeg-static` downloads the binary at install time (requires the postinstall to run in the Docker build). `fluent-ffmpeg` is a thin CLI wrapper that occasionally obscures failures.
+### Option A: Separate NestJS standalone container + `ffmpeg-static`/`ffprobe-static` + direct `child_process`
+- The worker is its own Compose service running a NestJS standalone context (a `main.ts`-like bootstrap that connects `BullModule`/processors) that reuses the project's modules (`ConfigModule`, `TypeOrmModule`, config namespaces). FFmpeg/ffprobe binaries are pinned via the `ffmpeg-static` and `ffprobe-static` npm packages; the processor invokes them directly with `child_process.execFile` (`ffprobe -print_format json` → `JSON.parse` for metadata; one `ffmpeg -ss 1 -vf scale=1280:-2 -frames:v 1` call for the thumbnail).
+- **Pros:** Reuses the established NestJS patterns (DI, config `registerAs`, TypeORM, the `@nestjs/bullmq` processor) — consistency with the rest of the codebase and easy unit/integration testing of the processor logic. `ffmpeg-static`/`ffprobe-static` pin the binaries to the installed npm version (reproducible across Docker builds). Direct `child_process` keeps the dependency surface to the two static binaries, with full control over arguments, exit codes, and stderr — no third-party wrapper to audit or maintain.
+- **Cons:** The two CLI calls are hand-rolled (`execFile` + `JSON.parse` + error handling) rather than wrapped in a promise-friendly API — roughly ~40 lines. `ffmpeg-static` downloads the binary at install time (requires the postinstall to run in the Docker build).
 
-### Option B: Separate standalone Node/TypeScript script + `ffmpeg-static` + direct `child_process`
-- The worker is a plain Node process (no NestJS) that consumes the queue directly and shells out to `ffmpeg`/`ffprobe` via `child_process.execFile`.
-- **Pros:** Minimal footprint; no NestJS runtime overhead for a single consumer. Direct `child_process` gives full control over arguments and output parsing.
-- **Cons:** Loses the project's DI/config/TypeORM reuse — the worker must re-implement configuration loading and DB access, duplicating patterns that already exist in `nestjs-project/`. Harder to test with the existing Jest/DI tooling. Diverges from the codebase's single-stack consistency.
+### Option B: Separate NestJS standalone container + `ffmpeg-static`/`ffprobe-static` + `fluent-ffmpeg`
+- Same separate NestJS container and pinned binaries as Option A, but the FFmpeg/ffprobe calls go through the `fluent-ffmpeg` wrapper library.
+- **Pros:** Promise-friendly, readable API for `ffprobe` metadata and thumbnail extraction; parses `ffprobe`'s JSON output for us.
+- **Cons:** `fluent-ffmpeg@2.x` is **archived / no-longer-maintained** — its README states it "no longer works properly with recent ffmpeg versions" and the repo is read-only (no bug/security fixes). It adds a dependency that will never receive patches, which is inconsistent with the project's lean-dependency ethos (cf. TD-05, which chose `crypto.randomBytes` over `nanoid` for the same reason). As a thin CLI wrapper it also occasionally obscures failures.
 
 ### Option C: In-API background process (no separate container) + apt-installed FFmpeg
 - The processing runs in the same `nestjs-api` container (e.g., a forked process or a processor in the API process), with FFmpeg installed via `apt-get` in the Dockerfile.
 - **Pros:** One less container; no separate service wiring.
 - **Cons:** Couples heavy CPU-bound FFmpeg work to the API process, risking the very "não travar o sistema" behavior the phase must avoid. Contradicts the architecture's explicit separate worker container. `apt-get`-installed FFmpeg drifts by base-image version rather than being pinned by `package.json`.
 
-**Recommendation:** **Option A (separate NestJS standalone container + `ffmpeg-static`/`ffprobe-static` + `fluent-ffmpeg`)** — the separate container is already dictated by the architecture, and reusing NestJS standalone keeps config/TypeORM/queue wiring consistent with the rest of the repo. `ffmpeg-static`/`ffprobe-static` pin the binaries to the installed npm version (reproducible across Docker builds), and `fluent-ffmpeg` provides the cleanest, most idiomatic Node API for the metadata + thumbnail workflow. Option B is a leaner fallback if the team prefers to avoid `fluent-ffmpeg`'s indirection.
+**Recommendation:** **Option A (separate NestJS standalone container + `ffmpeg-static`/`ffprobe-static` + direct `child_process`)** — the separate container is already dictated by the architecture, and reusing NestJS standalone keeps config/TypeORM/queue wiring consistent with the rest of the repo. `ffmpeg-static`/`ffprobe-static` pin the binaries to the installed npm version (reproducible across Docker builds). The FFmpeg work is only two calls (`ffprobe` metadata + one `ffmpeg` thumbnail), so `fluent-ffmpeg`'s wrapper buys little while adding an archived, unmaintained dependency (Option B); invoking the two calls directly via `child_process.execFile` is cleaner and consistent with TD-05's zero-dependency stance.
 
-**Decision:** A (Separate NestJS standalone + ffmpeg-static/ffprobe-static + fluent-ffmpeg)
+**Note:** Decision revised on 2026-12-07. The original decision favored `fluent-ffmpeg` (now Option B); it was switched to direct `child_process` after surfacing that `fluent-ffmpeg@2.x` is archived/no-longer-maintained, which the initial research had not captured. The worker-runtime (separate NestJS container) and pinned-binary (`ffmpeg-static`/`ffprobe-static`) parts of the decision are unchanged.
+
+**Decision:** A (Separate NestJS standalone + ffmpeg-static/ffprobe-static + direct child_process)
 
 ---
 
@@ -290,7 +292,7 @@ _Subprojects in scope:_
 |----|----------|---------------|--------|
 | TD-01 | Message Queue Technology | BullMQ + Redis | A (BullMQ + Redis) |
 | TD-02 | Large-File Upload Strategy (10GB) | Presigned URL direct-to-storage | A (Presigned URL direct-to-storage) |
-| TD-03 | Video Worker Runtime & FFmpeg | Separate NestJS standalone + ffmpeg-static + fluent-ffmpeg | A (NestJS standalone + ffmpeg-static + fluent-ffmpeg) |
+| TD-03 | Video Worker Runtime & FFmpeg | Separate NestJS standalone + ffmpeg-static + direct child_process | A (NestJS standalone + ffmpeg-static/ffprobe-static + child_process) |
 | TD-04 | Object Storage Organization | Single bucket + typed prefixes | A (Single bucket + typed prefixes) |
 | TD-05 | Unique Per-Video URL Identifier | `crypto.randomBytes` → base64url | C (`crypto.randomBytes` → base64url) |
 | TD-06 | Streaming & Download Delivery | Presigned GET redirect (direct from storage) | B (Presigned GET redirect) |
