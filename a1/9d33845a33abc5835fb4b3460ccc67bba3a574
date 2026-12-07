@@ -1,0 +1,19 @@
+nestjs-project/src/database/migrations.integration-spec.ts
+  s_035eff709ca269::t_ce6b3739f2f363 40-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a19d33845a33abc5835fb4b3460ccc67bba3a574",
+  "prompts": {},
+  "sessions": {
+    "s_035eff709ca269": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a899aba-ac58-4d4b-bfa5-4d3cbb07cfcc",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
