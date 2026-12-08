@@ -1,0 +1,68 @@
+nestjs-project/src/channels/channels.service.ts
+  s_4837063b859ad5::t_e4bff81bbbec38 12-14,16-18
+nestjs-project/src/common/filters/domain-exception.filter.spec.ts
+  s_4837063b859ad5::t_a82ef291153b40 30-37
+  s_4837063b859ad5::t_92a415cb05e230 60,71,82,93,104
+nestjs-project/src/test/mailpit.ts
+  s_4837063b859ad5::t_dcf4de1207b2c5 3-20,22,26-28,30
+nestjs-project/src/auth/auth.service.integration-spec.ts
+  s_4837063b859ad5::t_357c0fae30bf8e 7
+  s_4837063b859ad5::t_fe0c50df52b003 20
+  s_4837063b859ad5::t_c3a1d0d5a4527e 238
+  s_4837063b859ad5::t_175f1e6b2c1268 569-571,574-577
+  s_4837063b859ad5::t_c0757d8b6c940a 69-71,74-77
+  s_4837063b859ad5::t_ef2c04490684b3 473-474
+nestjs-project/src/auth/auth.service.spec.ts
+  s_4837063b859ad5::t_ad699a50b1e76b 116,137,185,208,395,693
+  s_4837063b859ad5::t_23b953a6207ab7 300
+  s_4837063b859ad5::t_dd03bf78af232e 393,691
+  s_4837063b859ad5::t_31b1a175de4b8e 749
+  s_4837063b859ad5::t_589d148b50c91f 18
+  s_4837063b859ad5::t_19ee707feb21a8 571,590
+  s_4837063b859ad5::t_1ecf6958942130 545
+  s_4837063b859ad5::t_e5a1f4400466d9 328
+  s_4837063b859ad5::t_49857e8130c5b6 501
+  s_4837063b859ad5::t_7bb827164d7780 680
+  s_4837063b859ad5::t_0415b9fa5329ff 527
+  s_4837063b859ad5::t_1b56d2750348c2 117-118,138-139,186-187,209-210,394,396,546-547,601-602,634-635,692,694,777-778
+  s_4837063b859ad5::t_1b34ff56ed58b7 563
+  s_4837063b859ad5::t_cacbbcd2664b7b 600,633,776
+  s_4837063b859ad5::t_95633e56242258 382
+  s_4837063b859ad5::t_dcec6d48f5d6a6 293
+  s_4837063b859ad5::t_1543525bd0290b 639-641
+  s_4837063b859ad5::t_07eccdedf234cb 99,115,136,158,184,207,368,450,466,482
+  s_4837063b859ad5::t_396fbe32af03bb 759
+  s_4837063b859ad5::t_f5430712cc0f48 6
+  s_4837063b859ad5::t_0ca326a5384b38 766
+  s_4837063b859ad5::t_3381f65f54b9e1 543
+nestjs-project/test/auth.e2e-spec.ts
+  s_4837063b859ad5::t_cfe69db5238faa 92-93,104,197,213,293-294,328-329,400-401,413,434,450,546,639,649,666,683
+  s_4837063b859ad5::t_0caeae175f7b41 70,72
+  s_4837063b859ad5::t_1b56d2750348c2 105-107,120-122,131-133,142-144,153-155,168-170,221-223,267-269,330-335,346-348,357-359,372-374,383-385,402-404,489-491,509-511,592-594,617-619,692-694,703-705
+  s_4837063b859ad5::t_729dec47c42cb8 10
+  s_4837063b859ad5::t_8bcf02095f06a2 559,561
+  s_4837063b859ad5::t_36a9e11161d5ff 64-66,553-555
+nestjs-project/eslint.config.mjs
+  s_4837063b859ad5::t_2fce5786b59b9c 35-42
+nestjs-project/src/channels/channels.service.spec.ts
+  s_4837063b859ad5::t_2823d3738cc8c1 1,5-11
+  s_4837063b859ad5::t_bfac08314df45f 33-39,42,44-47
+nestjs-project/src/common/filters/validation-exception.filter.spec.ts
+  s_4837063b859ad5::t_eb261b6a7c9a74 22-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d052a2311342a1cb30abc6875bf7b25c8b24b5ca",
+  "prompts": {},
+  "sessions": {
+    "s_4837063b859ad5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9fecb92a-c31b-44a6-87a6-b5a5af56c699",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
