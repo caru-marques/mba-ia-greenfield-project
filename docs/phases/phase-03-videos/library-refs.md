@@ -20,9 +20,9 @@ libs:
     version: "^5.3.0"
     context7_id: "/eugeneware/ffmpeg-static"
     fetched_at: "2026-12-07T15:25:00-03:00"
-  ffprobe-static:
-    version: "^3.1.0"
-    context7_id: "/eugeneware/ffprobe-static"
+  "@ffprobe-installer/ffprobe":
+    version: "^2.1.2"
+    context7_id: "/SavageCore/node-ffprobe-installer"
     fetched_at: "2026-12-07T15:25:00-03:00"
 sources_mtime:
   docs/decisions/technical-decisions-phase-03-videos.md: "2026-12-07T16:00:21-03:00"
@@ -176,25 +176,27 @@ await execFileP(ffmpegStatic!, [
 ]);
 ```
 
-## ffprobe-static
+## @ffprobe-installer/ffprobe
 
-**Source:** https://github.com/eugeneware/ffprobe-static — v3.x.
+**Source:** https://github.com/SavageCore/node-ffprobe-installer — v2.x.
 
-- Installs a platform-specific static `ffprobe` binary and exposes its path via `ffprobeStatic.path` (`import ffprobeStatic from 'ffprobe-static'`).
+- Installs a platform-specific static `ffprobe` binary and exposes its path via the default export's `.path` (`import ffprobeInstaller from '@ffprobe-installer/ffprobe'`).
 - The worker passes that path directly to `child_process.execFile` with `-print_format json -show_format -show_streams` and parses stdout with `JSON.parse`:
 
 ```typescript
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import ffprobeStatic from 'ffprobe-static';
+import ffprobeInstaller from '@ffprobe-installer/ffprobe';
 
 const execFileP = promisify(execFile);
 // Metadata (TD-08): { streams, format } — duration via format.duration
-const { stdout } = await execFileP(ffprobeStatic.path, [
+const { stdout } = await execFileP(ffprobeInstaller.path, [
   '-print_format', 'json', '-show_format', '-show_streams', sourcePath,
 ]);
 const metadata = JSON.parse(stdout);
 const durationSeconds = Math.floor(metadata.format.duration);
 ```
+
+> **Why not `ffprobe-static`:** `ffprobe-static@3.1.0` ships binaries only for `linux/ia32` and `linux/x64`, so it fails with `spawn ffprobe ENOENT` on the project's `linux/arm64` (Apple Silicon) container. `@ffprobe-installer/ffprobe@2.1.2` ships per-platform optional dependencies (including `linux-arm64`) and exposes the binary path the same way, so it was swapped in at implementation time.
 
 > **Why no `fluent-ffmpeg`:** TD-03 was revised on 2026-12-07 to drop the `fluent-ffmpeg` wrapper — it is archived/no-longer-maintained and adds a dependency for only two CLI calls that are cleaner to invoke directly via `child_process.execFile` (consistent with TD-05's zero-dependency stance).

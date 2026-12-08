@@ -46,7 +46,7 @@ sources_mtime:
 |-----|--------|-------|-------|--------|----------|-----------|
 | phase-03-videos/TD-01 | technical-decisions-phase-03-videos.md | Backend | Message Queue Technology | decided | A (BullMQ + Redis) | bullmq@^6.x, @nestjs/bullmq@^11.0.5, ioredis@^5.x |
 | phase-03-videos/TD-02 | technical-decisions-phase-03-videos.md | Backend | Large-File Upload Strategy (up to 10GB) | decided | A (Presigned URL direct-to-storage) | minio@^8.x |
-| phase-03-videos/TD-03 | technical-decisions-phase-03-videos.md | Backend | Video Worker Runtime & FFmpeg Integration | decided | A (Separate NestJS standalone + ffmpeg-static/ffprobe-static + direct child_process) | ffmpeg-static@^5.x, ffprobe-static@^3.x |
+| phase-03-videos/TD-03 | technical-decisions-phase-03-videos.md | Backend | Video Worker Runtime & FFmpeg Integration | decided | A (Separate NestJS standalone + ffmpeg-static/ffprobe-static + direct child_process) | ffmpeg-static@^5.x, @ffprobe-installer/ffprobe@^2.x |
 | phase-03-videos/TD-04 | technical-decisions-phase-03-videos.md | Backend | Object Storage Organization | decided | A (Single bucket + typed prefixes) | minio@^8.x |
 | phase-03-videos/TD-05 | technical-decisions-phase-03-videos.md | Backend | Unique Per-Video URL Identifier | decided | C (crypto.randomBytes → base64url) | — |
 | phase-03-videos/TD-06 | technical-decisions-phase-03-videos.md | Backend | Streaming & Download Delivery | decided | B (Presigned GET redirect) | minio@^8.x |
@@ -88,9 +88,9 @@ _Source files:_
 
 ### phase-03-videos/TD-03
 
-**Recommendation:** Separate NestJS standalone container + `ffmpeg-static`/`ffprobe-static` + direct `child_process` — reuses the project's DI/config/TypeORM/queue wiring in a standalone bootstrap, pins FFmpeg binaries to the npm-installed versions, and invokes the two FFmpeg calls (`ffprobe` metadata + one `ffmpeg` thumbnail) directly via `child_process.execFile`, avoiding the archived `fluent-ffmpeg` wrapper (consistent with TD-05's zero-dependency stance).
+**Recommendation:** Separate NestJS standalone container + `ffmpeg-static`/`@ffprobe-installer/ffprobe` + direct `child_process` — reuses the project's DI/config/TypeORM/queue wiring in a standalone bootstrap, pins FFmpeg binaries to the npm-installed versions, and invokes the two FFmpeg calls (`ffprobe` metadata + one `ffmpeg` thumbnail) directly via `child_process.execFile`, avoiding the archived `fluent-ffmpeg` wrapper (consistent with TD-05's zero-dependency stance). `ffprobe-static` was swapped for `@ffprobe-installer/ffprobe` at implementation time because it ships no `linux/arm64` binary.
 
-**Libraries:** `ffmpeg-static@^5.x`, `ffprobe-static@^3.x`
+**Libraries:** `ffmpeg-static@^5.x`, `@ffprobe-installer/ffprobe@^2.x`
 
 ### phase-03-videos/TD-04
 

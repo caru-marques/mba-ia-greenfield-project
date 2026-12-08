@@ -23,9 +23,9 @@ Deliver the video upload and processing capability end-to-end: object storage (M
 
 **Technical actions:**
 
-1. Install production dependencies in `nestjs-project/` (inside the container): `bullmq@^6.7.13`, `@nestjs/bullmq@^11.0.5`, `ioredis@^5.11.1`, `minio@^8.0.7`, `ffmpeg-static@^5.3.0`, `ffprobe-static@^3.1.0`. _(per `videos/TD-01`, `videos/TD-02`, `videos/TD-03`)_
+1. Install production dependencies in `nestjs-project/` (inside the container): `bullmq@^6.7.13`, `@nestjs/bullmq@^11.0.5`, `ioredis@^5.11.1`, `minio@^8.0.7`, `ffmpeg-static@^5.3.0`, `@ffprobe-installer/ffprobe@^2.1.2`. _(per `videos/TD-01`, `videos/TD-02`, `videos/TD-03`; `ffprobe-static` was swapped for `@ffprobe-installer/ffprobe` because it ships no `linux/arm64` binary)_
 2. Create `src/config/storage.config.ts` — `registerAs('storage', ...)` reading `STORAGE_ENDPOINT` (string, default `'minio'`), `STORAGE_PORT` (number, default `9000`), `STORAGE_USE_SSL` (boolean, default `false`), `STORAGE_ACCESS_KEY` (string, required), `STORAGE_SECRET_KEY` (string, required), `STORAGE_BUCKET` (string, default `'streamtube'`), `STORAGE_UPLOAD_TTL_SECONDS` (number, default `1800`), `STORAGE_DOWNLOAD_TTL_SECONDS` (number, default `3600`). _(per `videos/TD-04`, `videos/TD-09`)_
-3. Create `src/config/queue.config.ts` — `registerAs('queue', ...)` reading `REDIS_HOST` (string, default `'redis'`), `REDIS_PORT` (number, default `6379`), `QUEUE_NAME` (string, default `'video-processing'`), `QUEUE_ATTEMPTS` (number, default `3`), `QUEUE_BACKOFF_TYPE` (string, default `'exponential'`), `QUEUE_BACKOFF_DELAY_MS` (number, default `5000`). _(per `videos/TD-01`, `videos/TD-07`)_
+3. Create `src/config/queue.config.ts` — `registerAs('queue', ...)` reading `REDIS_HOST` (string, default `'redis'`), `REDIS_PORT` (number, default `6379`), `QUEUE_ATTEMPTS` (number, default `3`), `QUEUE_BACKOFF_TYPE` (string, default `'exponential'`), `QUEUE_BACKOFF_DELAY_MS` (number, default `5000`). The queue name is **not** a config var: it is the shared constant `VIDEO_PROCESSING_QUEUE` in `src/queue/queue.constants.ts`, so the API producer and the worker consumer reference the exact same name. _(per `videos/TD-01`, `videos/TD-07`)_
 4. Update `src/config/env.validation.ts` (add every new variable to the Joi schema — `STORAGE_ACCESS_KEY`/`STORAGE_SECRET_KEY` required, others with defaults) and `.env.example`. Add to `nestjs-project/compose.yaml`: a `minio` service (image `minio/minio`, `MINIO_ROOT_USER`/`MINIO_ROOT_PASSWORD`, port `9000`, `mc`/healthcheck), a `redis` service (image `redis:7-alpine`, port `6379`, healthcheck), and a `video-worker` service (same image as `nestjs-api`, command booting the worker entrypoint — see SI-03.6) with `depends_on` on `db`, `redis`, and `minio`. All hosts are Compose service names (`minio`, `redis`, `db`) — never `localhost`.
 
 **Tests:** _(empty — Infra; exercised indirectly by the SI-03.3/03.4 integration tests that boot against real MinIO/Redis)_
@@ -162,7 +162,7 @@ Deliver the video upload and processing capability end-to-end: object storage (M
 
 **Technical actions:**
 
-1. Create `src/videos/worker/ffmpeg.util.ts` — `probeMetadata(sourcePath): Promise<{ durationSeconds, streams }>` invoking `ffprobe-static` via `child_process.execFile` with `-print_format json -show_format -show_streams` and `JSON.parse` of stdout; `generateThumbnail(sourcePath, outputPath): Promise<void>` invoking `ffmpeg-static` via `execFile` with `-ss 1 -i <src> -vf scale=1280:-2 -frames:v 1 <out>`. Use `promisify(execFile)` and export the two helpers for testability. _(per `videos/TD-03`, `videos/TD-08`, `videos/TD-09`)_
+1. Create `src/videos/worker/ffmpeg.util.ts` — `probeMetadata(sourcePath): Promise<{ durationSeconds, streams }>` invoking `@ffprobe-installer/ffprobe` via `child_process.execFile` with `-print_format json -show_format -show_streams` and `JSON.parse` of stdout; `generateThumbnail(sourcePath, outputPath): Promise<void>` invoking `ffmpeg-static` via `execFile` with `-ss 1 -i <src> -vf scale=1280:-2 -frames:v 1 <out>`. Use `promisify(execFile)` and export the two helpers for testability. _(per `videos/TD-03`, `videos/TD-08`, `videos/TD-09`)_
 2. Create `src/videos/worker/video-processing.consumer.ts` — `@Processor(QUEUE_NAME) extends WorkerHost`. In `process(job)`: read the `Video` by `job.data.videoId`; `downloadToTemp(storage_key)`; `probeMetadata(tempFile)` for duration + streams (codec/resolution/bitrate); `generateThumbnail(tempFile, thumbPath)`; upload the thumbnail to `thumbnails/<slug>.jpg`; update the video (`duration_seconds`, `metadata`, `thumbnail_key`, `status: 'ready'`); clean up the temp files. _(per `videos/TD-03`, `videos/TD-08`, `videos/TD-09`)_
 3. Create `src/videos/worker/video-worker.module.ts` — imports `ConfigModule`, `TypeOrmModule.forRootAsync` (reuse `databaseConfig`), `BullModule.forRootAsync` + `registerQueue`, `StorageModule`, and `VideosModule`; provides `VideoProcessingConsumer`. _(per `videos/TD-03`)_
 4. Create `src/worker.ts` — standalone bootstrap `NestFactory.createApplicationContext(VideoWorkerModule)`, enabling the queue processor. Point the `video-worker` Compose service command at `node dist/worker.js`.
@@ -311,6 +311,7 @@ Deliver the video upload and processing capability end-to-end: object storage (M
 **Error responses:**
 - 401: missing/invalid access token
 - 400 VALIDATION_ERROR: body fails schema validation
+- 404 CHANNEL_NOT_FOUND: caller has no channel (inherited from phase-02)
 
 #### GET /videos/:id (SI-03.5)
 
@@ -361,7 +362,7 @@ Deliver the video upload and processing capability end-to-end: object storage (M
 | Field | Rule | Error message |
 |-------|------|---------------|
 | title | Non-empty, max 255 characters | title must be shorter than or equal to 255 characters |
-| filename | Non-empty, max 255 characters | filename must be shorter than or equal to 255 characters |
+| filename | Non-empty, max 255 characters, must end with a file extension (`.ext`) | filename must include a valid extension |
 
 ---
 
@@ -438,14 +439,14 @@ Linearized implementation order: SI-03.1 → SI-03.2, SI-03.3, SI-03.4 (parallel
 
 ## Deliverables
 
-- [ ] `Video` entity + `CreateVideos` migration (slug UNIQUE, FK to channel, `video_status` enum)
-- [ ] `StorageModule`/`StorageService` — bucket bootstrap + presigned PUT/GET + remove + download-to-temp
-- [ ] `QueueModule`/`VideoQueueService` — BullMQ `video-processing` queue + `video.process` producer with retry/dead-letter
-- [ ] Upload flow — `POST /videos` (draft + presigned URL), `GET /videos/:id`, `POST /videos/:id/confirm` (enqueue)
-- [ ] Standalone `video-worker` container — ffprobe duration/metadata + ffmpeg thumbnail + DB update
-- [ ] Streaming (`GET /videos/:slug/stream`, Range → 206) and download (`GET /videos/:slug/download`) via presigned GET redirect
-- [ ] Status lifecycle `draft → processing → ready/error` reflected in the DB, with failure handling (retry/dead-letter)
-- [ ] MinIO, Redis, and video-worker services in `compose.yaml`
-- [ ] Unit + integration + E2E tests green (`npm test -- --runInBand`, `npm run test:e2e`)
-- [ ] `npx tsc --noEmit` exits 0 and `npm run lint` clean
-- [ ] `progress.md` updated per SI, and CLAUDE.md updated with the videos module/endpoints/queue/storage
+- [x] `Video` entity + `CreateVideos` migration (slug UNIQUE, FK to channel, `video_status` enum)
+- [x] `StorageModule`/`StorageService` — bucket bootstrap + presigned PUT/GET + remove + download-to-temp
+- [x] `QueueModule`/`VideoQueueService` — BullMQ `video-processing` queue + `video.process` producer with retry/dead-letter
+- [x] Upload flow — `POST /videos` (draft + presigned URL), `GET /videos/:id`, `POST /videos/:id/confirm` (enqueue)
+- [x] Standalone `video-worker` container — ffprobe duration/metadata + ffmpeg thumbnail + DB update
+- [x] Streaming (`GET /videos/:slug/stream`, Range → 206) and download (`GET /videos/:slug/download`) via presigned GET redirect
+- [x] Status lifecycle `draft → processing → ready/error` reflected in the DB, with failure handling (retry/dead-letter)
+- [x] MinIO, Redis, and video-worker services in `compose.yaml`
+- [x] Unit + integration + E2E tests green (`npm test -- --runInBand`, `npm run test:e2e`)
+- [ ] `npx tsc --noEmit` exits 0 (done) and `npm run lint` clean (pending — pre-existing Phase 02 lint debt, out of scope; tracked in PLAN.md)
+- [x] `progress.md` updated per SI, and CLAUDE.md updated with the videos module/endpoints/queue/storage

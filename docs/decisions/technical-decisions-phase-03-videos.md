@@ -111,6 +111,8 @@ _Subprojects in scope:_
 
 **Note:** Decision revised on 2026-12-07. The original decision favored `fluent-ffmpeg` (now Option B); it was switched to direct `child_process` after surfacing that `fluent-ffmpeg@2.x` is archived/no-longer-maintained, which the initial research had not captured. The worker-runtime (separate NestJS container) and pinned-binary (`ffmpeg-static`/`ffprobe-static`) parts of the decision are unchanged.
 
+**Note (implementation):** The `ffprobe` binary package was swapped at implementation time from `ffprobe-static@3.1.0` to `@ffprobe-installer/ffprobe@2.1.2` — `ffprobe-static` ships binaries only for `linux/ia32`/`linux/x64`, so it fails with `spawn ffprobe ENOENT` on the project's `linux/arm64` (Apple Silicon) container. `@ffprobe-installer/ffprobe` ships per-platform optional dependencies (including `linux-arm64`) and exposes the binary path the same way. `ffmpeg-static` is unchanged.
+
 **Decision:** A (Separate NestJS standalone + ffmpeg-static/ffprobe-static + direct child_process)
 
 ---

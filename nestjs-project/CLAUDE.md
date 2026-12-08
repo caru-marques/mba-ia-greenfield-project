@@ -33,7 +33,11 @@ docker compose exec nestjs-api npm run start:dev
 
 Services:
 - `nestjs-api` — NestJS API, port `3000`
+- `video-worker` — standalone NestJS worker; consumes the `video-processing` queue and runs ffprobe/ffmpeg
 - `db` — PostgreSQL 17, port `5432`, database `streamtube`, user/password `streamtube`
+- `mailpit` — SMTP capture for development (SMTP `1025`, UI `8025`)
+- `minio` — S3-compatible object storage (API `9000`, console `9001`), bucket `streamtube`
+- `redis` — Redis 7, port `6379`, backing store for the BullMQ queue
 
 All verification and teardown commands run on the **host machine**:
 
@@ -148,6 +152,21 @@ NestJS with standard module structure. Source lives in `src/`, compiled output i
 
 - Each domain feature gets its own module (e.g., `UsersModule`, `VideosModule`) registered in `AppModule`
 - Controllers handle HTTP routing; Services hold business logic; both are scoped to their module
+
+### Videos (Phase 03)
+
+- `src/videos/` — `VideosModule` (`Video` entity, `VideosService`, `VideosController`); unidirectional `@ManyToOne` to `Channel`.
+- `src/storage/` — `StorageModule`/`StorageService` (MinIO): bucket bootstrap, presigned PUT/GET, remove, download-to-temp.
+- `src/queue/` — `QueueModule`/`VideoQueueService` (BullMQ + Redis): `video-processing` queue, job `video.process`.
+- `src/videos/worker/` + `src/worker.ts` — `VideoProcessingConsumer` (`@Processor`) + standalone bootstrap; ffprobe metadata + ffmpeg thumbnail.
+- Status lifecycle: `draft → processing → ready | error`.
+
+Endpoints:
+- `POST /videos` (auth, owner) → `201` draft + presigned `uploadUrl` (10GB direct-to-storage, never through the API).
+- `GET /videos/:id` (auth, owner) → `200` status/metadata.
+- `POST /videos/:id/confirm` (auth, owner) → `202`, enqueues `video.process`.
+- `GET /videos/:slug/stream` (public) → `302` presigned GET (MinIO serves `Range` → `206`).
+- `GET /videos/:slug/download` (public) → `302` presigned GET (`Content-Disposition: attachment`).
 
 ## Code Conventions
 
