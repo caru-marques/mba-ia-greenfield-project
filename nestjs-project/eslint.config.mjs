@@ -32,4 +32,12 @@ export default tseslint.config(
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
+  {
+    files: ['**/*.spec.ts', '**/*.integration-spec.ts', '**/*.e2e-spec.ts'],
+    rules: {
+      // `jest.Mocked<T>` methods are mock functions, not `this`-bound methods;
+      // passing them to `expect()`/`toHaveBeenCalledWith()` is a known false positive.
+      '@typescript-eslint/unbound-method': 'off',
+    },
+  },
 );
