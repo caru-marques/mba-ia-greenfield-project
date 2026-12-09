@@ -1,0 +1,19 @@
+docs/phases/phase-03-videos/progress.md
+  s_bf2962f33cd138::t_c119031dddde3e 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e59eadf61413f2eec504812b07ff7255533c70b0",
+  "prompts": {},
+  "sessions": {
+    "s_bf2962f33cd138": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66e8345a-3cba-4f2b-8894-168b5ac284a3",
+        "model": "deepseek-v4-pro-claude"
+      },
+      "human_author": "Carolina Marques <carolina.marques@192.168.0.86>"
+    }
+  }
+}
