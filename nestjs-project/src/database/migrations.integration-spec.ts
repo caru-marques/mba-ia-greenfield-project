@@ -35,12 +35,14 @@ describe('Database migrations (integration)', () => {
 
     await dataSource.initialize();
 
-    await Promise.all([
-      ...MANAGED_TABLES.map((table) =>
-        dataSource.query(`DROP TABLE IF EXISTS "${table}" CASCADE`),
-      ),
-      dataSource.query(`DROP TABLE IF EXISTS "migrations" CASCADE`),
-    ]);
+    // A single DROP TABLE statement drops every table atomically, so Postgres
+    // resolves the FK lock ordering (videos→channels→users;
+    // refresh/verification_tokens→users) instead of racing. Dropping each
+    // table in its own concurrent query (Promise.all) produced
+    // "deadlock detected" under load.
+    await dataSource.query(
+      `DROP TABLE IF EXISTS "videos", "verification_tokens", "refresh_tokens", "channels", "users", "migrations" CASCADE`,
+    );
 
     // `DROP TABLE ... CASCADE` does not remove the standalone enum types
     // created by CreateAuthTokens/CreateVideos, so a subsequent runMigrations()
