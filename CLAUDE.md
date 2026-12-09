@@ -23,7 +23,7 @@ See `docs/diagrams/software-arch.mermaid` for the full diagram. Key containers:
 - **Video Worker** (FFmpeg) → consumes jobs from queue, processes videos, updates DB and storage
 - **Database** (PostgreSQL) → users, channels, videos, comments, likes
 - **Object Storage** (S3/MinIO) → video files and thumbnails
-- **Message Queue** (TBD) → video processing job queue
+- **Message Queue** (BullMQ + Redis) → `video-processing` queue (job `video.process`)
 - **Email Service** (SMTP) → account confirmation and password recovery
 
 ## Docker Networking
@@ -36,6 +36,21 @@ Inside a container, `localhost` refers to the container itself, not the host mac
 - **Wrong:** `DB_HOST=localhost`
 
 This applies to all environment variables, configuration files, and code that references service hosts.
+
+## Videos (Upload & Processing)
+
+Implemented in `nestjs-project/src/videos/` (Phase 03). Uploads go **directly to object storage via a presigned URL** — the 10GB file never passes through the API. Processing runs in a separate `video-worker` container.
+
+- **Endpoints:**
+  - `POST /videos` (auth, owner) — pre-registers a `draft`, returns a presigned `PUT` URL (`uploadUrl`).
+  - `GET /videos/:id` (auth, owner) — returns the video status/metadata.
+  - `POST /videos/:id/confirm` (auth, owner) — `draft → processing`, enqueues `video.process`.
+  - `GET /videos/:slug/stream` (public) — `302` to a presigned GET URL (MinIO serves `Range` → `206`).
+  - `GET /videos/:slug/download` (public) — `302` to a presigned GET with `Content-Disposition: attachment`.
+- **Storage:** `src/storage/` (`StorageService`) — MinIO client, bucket bootstrap, presigned PUT/GET, remove, download-to-temp.
+- **Queue:** `src/queue/` (`QueueModule` + `VideoQueueService`) — BullMQ + Redis, `video-processing` queue, job `video.process` with retry/dead-letter.
+- **Worker:** `src/videos/worker/` + `src/worker.ts` — standalone `@Processor` (`VideoProcessingConsumer`) that runs ffprobe (metadata/duration) and ffmpeg (thumbnail), then updates the DB.
+- **Status lifecycle:** `draft → processing → ready | error` (failure marks `error` + `error_message`; exhausted jobs land in the BullMQ failed set).
 
 ## Working Principles
 

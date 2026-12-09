@@ -19,8 +19,14 @@ describe('ValidationExceptionFilter', () => {
       }),
       getArgs: () => [],
       getArgByIndex: () => null,
-      switchToRpc: () => ({}) as any,
-      switchToWs: () => ({}) as any,
+      switchToRpc: () => ({
+        getData: () => undefined,
+        getContext: () => undefined,
+      }),
+      switchToWs: () => ({
+        getData: () => undefined,
+        getClient: () => undefined,
+      }),
       getType: () => 'http',
     } as unknown as ArgumentsHost;
   });

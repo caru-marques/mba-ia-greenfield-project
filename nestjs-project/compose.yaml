@@ -1,17 +1,64 @@
 services:
   nestjs-api:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile.dev
     ports:
       - 3000:3000
     volumes:
       - .:/home/node/app
+    environment:
+      - STORAGE_ENDPOINT=minio
+      - STORAGE_PORT=9000
+      - STORAGE_USE_SSL=false
+      - STORAGE_ACCESS_KEY=streamtube
+      - STORAGE_SECRET_KEY=streamtube-secret
+      - STORAGE_BUCKET=streamtube
+      - STORAGE_UPLOAD_TTL_SECONDS=1800
+      - STORAGE_DOWNLOAD_TTL_SECONDS=3600
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_ATTEMPTS=3
+      - QUEUE_BACKOFF_TYPE=exponential
+      - QUEUE_BACKOFF_DELAY_MS=5000
     depends_on:
       db:
         condition: service_healthy
       mailpit:
         condition: service_started
+      minio:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  video-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: sh -c "npm run build && node dist/worker.js"
+    volumes:
+      - .:/home/node/app
+    environment:
+      - STORAGE_ENDPOINT=minio
+      - STORAGE_PORT=9000
+      - STORAGE_USE_SSL=false
+      - STORAGE_ACCESS_KEY=streamtube
+      - STORAGE_SECRET_KEY=streamtube-secret
+      - STORAGE_BUCKET=streamtube
+      - STORAGE_UPLOAD_TTL_SECONDS=1800
+      - STORAGE_DOWNLOAD_TTL_SECONDS=3600
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_ATTEMPTS=3
+      - QUEUE_BACKOFF_TYPE=exponential
+      - QUEUE_BACKOFF_DELAY_MS=5000
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   db:
     image: postgres:17
@@ -33,4 +80,40 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  minio:
+    image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
+    user: root
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=streamtube
+      - MINIO_ROOT_PASSWORD=streamtube-secret
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:9000/minio/health/live",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  minio_data:

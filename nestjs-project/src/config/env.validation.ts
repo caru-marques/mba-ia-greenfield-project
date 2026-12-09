@@ -21,4 +21,19 @@ export const envValidationSchema = Joi.object({
   MAIL_PORT: Joi.number().default(1025),
   MAIL_FROM: Joi.string().default('"StreamTube" <noreply@streamtube.com>'),
   SWAGGER_ENABLED: Joi.string().valid('true', 'false').default('false'),
+  STORAGE_ENDPOINT: Joi.string().default('minio'),
+  STORAGE_PORT: Joi.number().default(9000),
+  STORAGE_USE_SSL: Joi.string().valid('true', 'false').default('false'),
+  STORAGE_ACCESS_KEY: Joi.string().required(),
+  STORAGE_SECRET_KEY: Joi.string().required(),
+  STORAGE_BUCKET: Joi.string().default('streamtube'),
+  STORAGE_UPLOAD_TTL_SECONDS: Joi.number().default(1800),
+  STORAGE_DOWNLOAD_TTL_SECONDS: Joi.number().default(3600),
+  REDIS_HOST: Joi.string().default('redis'),
+  REDIS_PORT: Joi.number().default(6379),
+  QUEUE_ATTEMPTS: Joi.number().default(3),
+  QUEUE_BACKOFF_TYPE: Joi.string()
+    .valid('exponential', 'fixed')
+    .default('exponential'),
+  QUEUE_BACKOFF_DELAY_MS: Joi.number().default(5000),
 });
